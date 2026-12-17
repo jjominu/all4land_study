@@ -4,7 +4,32 @@
 
 **eGovFrame 4.3.0** · **Spring Framework 5.3.37** · Java 8 호환 · MyBatis · PostgreSQL · JSP/JSTL · Maven WAR
 
-[게시판 코드](src/main/java/board) · [SQL 매퍼](src/main/resources/mappers/Mapper.xml) · [실행 환경 예시](.env.example) · [지도 심화 실습](https://github.com/jjominu/all4land_study/tree/1%2C2)
+[실행 화면](#게시판-실행-화면) · [게시판 코드](src/main/java/board) · [SQL 매퍼](src/main/resources/mappers/Mapper.xml) · [실행 환경 예시](.env.example) · [지도 심화 실습](https://github.com/jjominu/all4land_study/tree/1%2C2)
+
+## 게시판 실행 화면
+
+Tomcat 9과 PostgreSQL에서 예시 글 14개로 실행한 화면입니다. 본문에 **지도**가 들어간 글 5개를 찾고, 그중 **공원 산책로 표시 실습**을 열어 첨부한 이미지를 확인했습니다.
+
+| 본문 검색 | 게시글 상세 |
+| :---: | :---: |
+| [![본문에 지도가 들어간 게시글 5개](docs/images/board-search.png)](docs/images/board-search.png) | [![공원 산책로 안내 글과 첨부 이미지, 이전 글과 다음 글](docs/images/board-detail.png)](docs/images/board-detail.png) |
+
+<details>
+<summary>목록과 페이지 이동, 글 작성·수정 화면 보기</summary>
+
+### 게시글 목록
+
+한 페이지에 10개씩 표시합니다. 아래 목록에서 2페이지를 선택하면 나머지 4개를 볼 수 있습니다.
+
+![게시글 10개와 하단의 페이지 번호](docs/images/board-list.png)
+
+### 글 작성과 수정
+
+| 이미지 첨부 | 기존 첨부파일 관리 |
+| :---: | :---: |
+| [![제목과 본문을 입력하고 산책로 이미지를 선택한 작성 화면](docs/images/board-write.png)](docs/images/board-write.png) | [![기존 파일을 삭제하거나 파일을 추가할 수 있는 수정 화면](docs/images/board-edit.png)](docs/images/board-edit.png) |
+
+</details>
 
 ## 게시판에서 구현한 기능
 
