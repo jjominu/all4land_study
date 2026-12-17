@@ -16,3 +16,16 @@ Thumbs.db
 
 # Eclipse annotations
 .apt_generated/
+# Local configuration and generated files
+.env
+.env.*
+!.env.example
+*.local.properties
+/uploads/
+.idea/
+*.iml
+.vscode/
+*.class
+*.war
+*.bak
+*.swp

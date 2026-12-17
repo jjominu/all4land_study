@@ -1,6 +1,0 @@
-board\impl\BoardDAOImpl.class
-board\BoardService.class
-board\BoardDAO.class
-board\impl\BoardServiceImpl.class
-common\FileUtils.class
-board\web\BoardController.class
