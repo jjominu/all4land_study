@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-   <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %> <!-- c라는 거 쓸려면 이거 필수 ! -->
+   <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
    <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
    
    
@@ -21,16 +21,14 @@
 <div class="container">
 
 		
-	<div class="d-flex mb-3" role="search">
+	<form class="d-flex mb-3" role="search" method="get" action="search.do">
 	  	<select class="form-select " name="searchType" style="max-width: 100px;">
 		    <option value="title" <c:if test="${bsrVO.searchType=='title'}">selected</c:if>>제목</option>
 		    <option value="content" <c:if test="${bsrVO.searchType=='content'}">selected</c:if>>내용</option>
-		    <!-- <option value="title_text">제목+내용</option>
-		    <option value="nick">작성자</option> -->
 	 	 </select>
-		 <input type="text" name="keyword" value="${bsrVO.keyword}" class="form-control" placeholder="검색어 입력"/>
-		 <button type="button" id="searchBtn" class="btn btn-primary"  style="min-width: 100px;">검색</button>
-	</div>
+		 <input type="text" name="keyword" value="<c:out value='${bsrVO.keyword}'/>" class="form-control" placeholder="검색어 입력"/>
+		 <button type="submit" id="searchBtn" class="btn btn-primary"  style="min-width: 100px;">검색</button>
+	</form>
 
 	<c:if test="${empty list}"><p>데이터가 없어요.</p></c:if>
 	<c:if test="${not empty list}">
@@ -98,17 +96,17 @@
   	<ul class="pagination">
      <c:if test="${pageUtil.prev}">
      <li>
-	        <a class="page-link" href='<c:url value="/board/search.do?searchType=${bsrVO.searchType}&keyword=${bsrVO.keyword}&page=${pageUtil.startPage-1 }"/>'><i class="fa ">이전</i></a>
+	        <a class="page-link" href='<c:url value="/board/search.do"><c:param name="searchType" value="${bsrVO.searchType}"/><c:param name="keyword" value="${bsrVO.keyword}"/><c:param name="page" value="${pageUtil.startPage-1 }"/></c:url>'><i class="fa ">이전</i></a>
 	    </li>
     </c:if>
     <c:forEach begin="${pageUtil.startPage }" end="${pageUtil.endPage }" var="pageNum">
 	    <li>
-	        <a class="page-link" href='<c:url value="/board/search.do?searchType=${bsrVO.searchType}&keyword=${bsrVO.keyword}&page=${pageNum }"/>'><i class="fa">${pageNum }</i></a>
+	        <a class="page-link" href='<c:url value="/board/search.do"><c:param name="searchType" value="${bsrVO.searchType}"/><c:param name="keyword" value="${bsrVO.keyword}"/><c:param name="page" value="${pageNum }"/></c:url>'><i class="fa">${pageNum }</i></a>
 	    </li>
     </c:forEach>
     <c:if test="${pageUtil.next && pageUtil.endPage >0 }">
 	    <li>
-	        <a class="page-link" href='<c:url value="/board/search.do?searchType=${bsrVO.searchType}&keyword=${bsrVO.keyword}&page=${pageUtil.endPage+1 }"/>'><i class="fa ">다음</i></a>
+	        <a class="page-link" href='<c:url value="/board/search.do"><c:param name="searchType" value="${bsrVO.searchType}"/><c:param name="keyword" value="${bsrVO.keyword}"/><c:param name="page" value="${pageUtil.endPage+1 }"/></c:url>'><i class="fa ">다음</i></a>
 	    </li>
     </c:if>
     </ul>
@@ -117,19 +115,4 @@
 </ul>
 </div>
 </body>
-<script>
-	
-		
-		document.getElementById("searchBtn").onclick = function () {
-		    let searchType = document.getElementsByName("searchType")[0].value;
-		    let keyword = document.getElementsByName("keyword")[0].value;
-
-		    let url = "/board-test/board/search.do?searchType=" + searchType + "&keyword=" + keyword ;
-		    location.href = encodeURI(url);
-		};
-		
-		
-</script>
-
-
 </html>

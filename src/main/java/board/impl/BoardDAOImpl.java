@@ -39,7 +39,6 @@ public class BoardDAOImpl implements BoardDAO {
 	
 	@Override
 	public BoardVO getDetail(int boardId) {
-		System.out.println(boardId);
 		
 		sqlSession.update("board.increaseView",boardId);
 		return sqlSession.selectOne("board.getDetail",boardId); 

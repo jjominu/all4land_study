@@ -1,65 +1,57 @@
 package common;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.Iterator;
-import java.util.List;
-import java.util.UUID;
-
-import javax.servlet.http.HttpServletRequest;
-
-import org.springframework.util.FileCopyUtils;
-import org.springframework.util.ObjectUtils;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
-
 import board.vo.FileVO;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Base64;
+import java.util.UUID;
+import org.springframework.web.multipart.MultipartFile;
 
-public class FileUtils {
-	//@Resource(name = "upload_path") // Servlet-content.xml 의 이름과 맞아야함! bean등록필수
-	public static String  upload_path ="C:\\Users\\dadsd\\Desktop\\upload\\";
-	
-	  public static FileVO uploadFile(MultipartFile file,int insertId) throws Exception{
-	        
-		  	FileVO fileVO= new FileVO();	        
-	        UUID uid = UUID.randomUUID(); //랜덤으로 붙힐 숫자 생성
-	        fileVO.setOriginFileName(file.getOriginalFilename());
-	        fileVO.setSaveFileName(uid.toString());
-	        fileVO.setBoardId(insertId);
-	        fileVO.setFileSize((int)file.getSize());
-	        System.out.println((int)file.getSize());
-	        fileVO.setFileType(file.getContentType());
-	        
-	        File target = new File(upload_path,fileVO.getSaveFileName()+fileVO.getOriginFileName());
-	        FileCopyUtils.copy(file.getBytes(), target);
-	        return fileVO; 
-	        
-	    }
-		public static String imgutil(FileVO fileVO) throws   Exception{
-			try {
+public final class FileUtils {
+    private FileUtils() {}
 
-	        File file= new File(upload_path+fileVO.getSaveFileName()+fileVO.getOriginFileName());
+    private static Path attachment(FileVO file) throws IOException {
+        String directory = System.getenv("BOARD_UPLOAD_DIR");
+        Path root = directory == null || directory.trim().isEmpty()
+                ? Paths.get(System.getProperty("user.home"), ".board-study", "uploads")
+                : Paths.get(directory);
+        root = root.toAbsolutePath().normalize();
+        // Keep the UUID + original name convention for existing attachments.
+        Path path = root.resolve(file.getSaveFileName() + file.getOriginFileName()).normalize();
+        if (!root.equals(path.getParent())) {
+            throw new IOException("Invalid attachment name");
+        }
+        return path;
+    }
 
-			byte[] imageBytes =FileCopyUtils.copyToByteArray(file);
+    public static FileVO uploadFile(MultipartFile file, int boardId) throws IOException {
+        FileVO metadata = new FileVO();
+        String name = file.getOriginalFilename();
+        if (name == null || name.isEmpty()) {
+            throw new IOException("Missing attachment name");
+        }
+        metadata.setOriginFileName(Paths.get(name.replace('\\', '/')).getFileName().toString());
+        metadata.setSaveFileName(UUID.randomUUID().toString());
+        metadata.setBoardId(boardId);
+        metadata.setFileSize(Math.toIntExact(file.getSize()));
+        metadata.setFileType(file.getContentType());
 
-			String imageBase64 = Base64.getEncoder().encodeToString(imageBytes);
+        Path target = attachment(metadata);
+        Files.createDirectories(target.getParent());
+        try (java.io.InputStream input = file.getInputStream()) {
+            Files.copy(input, target);
+        }
+        return metadata;
+    }
 
-			String imageUrl = "data:"+fileVO.getFileType()+";base64," + imageBase64;
-			System.out.println(imageUrl);
-			return imageUrl;
-
-			}
-			catch (Exception e1){
-
-				String imageUrl = null;
-				System.out.println(e1);
-
-				return imageUrl;
-
-			}
-
-
-		}
+    public static String imgutil(FileVO file) throws IOException {
+        Path path = attachment(file);
+        if (!Files.isRegularFile(path)) {
+            return null;
+        }
+        String encoded = Base64.getEncoder().encodeToString(Files.readAllBytes(path));
+        return "data:" + file.getFileType() + ";base64," + encoded;
+    }
 }

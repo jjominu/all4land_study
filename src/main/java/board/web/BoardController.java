@@ -1,13 +1,9 @@
 package board.web;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
-
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
@@ -20,12 +16,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import org.springframework.web.servlet.ModelAndView;
 
-
 import board.BoardService;
 import board.vo.BoardSearchRequestVO;
 import board.vo.BoardVO;
 import board.vo.CriteriaVO;
 import board.vo.FileVO;
+import common.FileUtils;
 import common.PageUtil;
 
 @RestController
@@ -35,7 +31,6 @@ public class BoardController {
 	
 	@Resource
 	BoardService bs;
-	
 
 	@RequestMapping(value="/list.do",method=RequestMethod.GET)//리스트 조회
 	public ModelAndView list(@RequestParam( defaultValue = "1") int page ) throws Exception{
@@ -47,7 +42,6 @@ public class BoardController {
 	  
 	    pageUtil.setCri(cri);
 	    pageUtil.setTotalCount(bs.totalBoardCnt());
-	    
 
 		List<BoardVO> list = bs.getList(cri);
 		ModelAndView mav = new ModelAndView();
@@ -55,7 +49,6 @@ public class BoardController {
 		mav.addObject("list",list);
 		mav.addObject("pageUtil",pageUtil);
 
-		System.out.println(pageUtil.toString());
 		return mav;
 	}
 	
@@ -64,10 +57,8 @@ public class BoardController {
 		ModelAndView mav = new ModelAndView("/board/boardWrite");
 		return mav;
 	}
-	
-	
-	
-	@RequestMapping(value ="/getDetail.do",method=RequestMethod.POST)//상세정봊조ㅗㅎ
+
+	@RequestMapping(value ="/getDetail.do",method=RequestMethod.POST)
 	public ModelAndView getDetail(@RequestParam("boardId") int boardId) throws Exception {
 		BoardVO detail = bs.getDetail(boardId);
 		BoardVO nextBoard = bs.nextBoard(boardId);
@@ -75,10 +66,9 @@ public class BoardController {
 		
 		List<String> result = new ArrayList<String>();
 
-		
 		List<FileVO> fileVO = bs.getFile(detail.getBoardId());
 		for(FileVO vo:fileVO ) {
-			String resultFileVO = common.FileUtils.imgutil(vo);	
+			String resultFileVO = FileUtils.imgutil(vo);
 			result.add(resultFileVO);
 			
 			}
@@ -89,11 +79,9 @@ public class BoardController {
 		mav.addObject("nextBoard",nextBoard);
 		mav.addObject("previousBoard",previousBoard);
 
-		
 		return mav;
 	}
 
-	
 	@RequestMapping(value="/delete.do" ,method=RequestMethod.POST)
 	public ModelAndView deleteBoard(@RequestParam int boardId)throws Exception {
 		bs.deleteBoard(boardId);
@@ -112,65 +100,37 @@ public class BoardController {
 		return mav;
 	}
 	
-	@RequestMapping(value ="/updateBoard.do" , method=RequestMethod.POST)
-	public ModelAndView boardUpdate(MultipartFile[] file,@RequestParam int boardId,
-			@NotNull @RequestParam String title,
-														 @RequestParam String content)throws Exception {
-		try {
-		
-		BoardVO boardVO = new BoardVO();
-		boardVO.setBoardId(boardId);
-		boardVO.setTitle(title);
-		boardVO.setContent(content);
-		bs.updateBoard(boardVO);
-		int insertId = boardVO.getBoardId();
-		System.out.println(">>>>>>>>>>>>>>>>>>>>>>>"+insertId);
-		if(file!=null) {
-			for(MultipartFile vo:file )  {
-	            String savedName =vo.getOriginalFilename();
-	    		if(!savedName.isEmpty()) {
-	    			    		
-	    			bs.uploadFile(common.FileUtils.uploadFile(vo,insertId));
-	    			
-	    		}
-			}
-		}
-	}
-		catch(Exception e) {
-			e.printStackTrace();
-		}
-		return new ModelAndView("redirect:/board/list.do");
-	}
-	
-
-  
-	@RequestMapping(value="/upload.do", method=RequestMethod.POST)
-    public ModelAndView upload(MultipartFile[] file,@NotBlank String title,@RequestParam String content) throws Exception {
-		BoardVO boardVO = new BoardVO();
-		boardVO.setTitle(title);
-		boardVO.setContent(content);
-		int insertId = bs.insertBoard(boardVO);
-		System.out.println(">>>>>>>>>>>>>>>>>>>>>>>"+insertId);
-		for(MultipartFile vo:file )  {
-            System.out.println  ("================== file start ==================");
-            System.out.println("파일 이름: "+vo.getName());
-            System.out.println("파일 실제 이름: "+vo.getOriginalFilename());
-            System.out.println("파일 크기: "+vo.getSize());
-            System.out.println("content type: "+vo.getContentType());
-            System.out.println("================== file   END ==================");
-            String savedName =vo.getOriginalFilename();
-    		if(!savedName.isEmpty()) {
-    			    		
-    			bs.uploadFile(common.FileUtils.uploadFile(vo,insertId));
-    			
-    		}
-    		
-        }
-		
+    @RequestMapping(value = "/updateBoard.do", method = RequestMethod.POST)
+    public ModelAndView boardUpdate(MultipartFile[] file, @RequestParam int boardId,
+            @NotNull @RequestParam String title, @RequestParam String content) throws Exception {
+        BoardVO board = new BoardVO();
+        board.setBoardId(boardId);
+        board.setTitle(title);
+        board.setContent(content);
+        bs.updateBoard(board);
+        saveAttachments(file, boardId);
         return new ModelAndView("redirect:/board/list.do");
-        
     }
-	
+
+    @RequestMapping(value = "/upload.do", method = RequestMethod.POST)
+    public ModelAndView upload(MultipartFile[] file, @NotBlank String title,
+            @RequestParam String content) throws Exception {
+        BoardVO board = new BoardVO();
+        board.setTitle(title);
+        board.setContent(content);
+        saveAttachments(file, bs.insertBoard(board));
+        return new ModelAndView("redirect:/board/list.do");
+    }
+
+    private void saveAttachments(MultipartFile[] files, int boardId) throws Exception {
+        if (files == null) return;
+        for (MultipartFile file : files) {
+            if (!file.isEmpty()) {
+                bs.uploadFile(FileUtils.uploadFile(file, boardId));
+            }
+        }
+    }
+
 	@RequestMapping(value="/search.do", method=RequestMethod.GET)
 	public ModelAndView search(@RequestParam String searchType,
 								@RequestParam String keyword,
@@ -180,13 +140,11 @@ public class BoardController {
 		bsrVO.setSearchType(searchType);
 		bsrVO.setKeyword(keyword);
 		bsrVO.setPage(page);
-		
-		
+
 		PageUtil pageUtil = new PageUtil(); 
 	    pageUtil.setCri(bsrVO);
 	    pageUtil.setTotalCount(bs.totalBoardCntbySearch(bsrVO));
 
-	    System.out.println(bsrVO.toString());
 		
 		List<BoardVO> list = bs.searchBoard(bsrVO);
 		ModelAndView mav = new ModelAndView("/board/list");
@@ -201,6 +159,5 @@ public class BoardController {
 	public void deleteFile(@RequestParam int fileId) {
 		bs.deleteFile(fileId);
 	}
-	
 
 }

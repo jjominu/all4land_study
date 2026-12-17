@@ -1,0 +1,15 @@
+<%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
+<%@ page import="java.net.URLEncoder" %>
+<%
+    String basemapKey = System.getenv("KHOA_BASEMAP_KEY");
+    String wfsKey = System.getenv("KHOA_WFS_KEY");
+    String wms = System.getenv("GEOSERVER_WMS_URL");
+    if (basemapKey == null || basemapKey.isEmpty() || wfsKey == null || wfsKey.isEmpty()) {
+        out.write("지도 실습에는 KHOA_BASEMAP_KEY와 KHOA_WFS_KEY 설정이 필요합니다.");
+        return;
+    }
+    pageContext.setAttribute("basemapKey", URLEncoder.encode(basemapKey, "UTF-8"));
+    pageContext.setAttribute("wfsKey", URLEncoder.encode(wfsKey, "UTF-8"));
+    pageContext.setAttribute("wmsUrl", URLEncoder.encode(
+        wms == null || wms.isEmpty() ? "http://localhost:9090/geoserver/map/wms" : wms, "UTF-8"));
+%>

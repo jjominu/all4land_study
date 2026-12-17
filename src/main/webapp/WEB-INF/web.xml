@@ -6,7 +6,7 @@
                              http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
          version="3.1">
 
-    <display-name>Archetype Created Web Application</display-name>
+    <display-name>eGovFrame 게시판 실습</display-name>
 
     <!--DataSource, MyBatis 설정 xml 경로-->
     <context-param>
@@ -18,7 +18,6 @@
     <listener>
         <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
     </listener>
- 
 
     <!--servlet dispatcher 설정 xml 경로-->
     <servlet>
@@ -34,10 +33,7 @@
         	<max-file-size>31457280</max-file-size>   <!-- 30mb-->
         	<max-request-size>1004857600</max-request-size>  <!-- 100mb -->
     	</multipart-config> 
-    
-    
-    
-    
+
     </servlet>
 
     <welcome-file-list>
@@ -69,12 +65,21 @@
 	    <filter-name>XSS</filter-name>
 	    <url-pattern>/*</url-pattern>
 	</filter-mapping>
-	    
-    
-    
+
     <filter-mapping>
         <filter-name>encoding</filter-name>
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
+    <!-- Keep the original map exercise URLs while reading browser keys at runtime. -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>/Test.html</url-pattern>
+            <url-pattern>/Test1.html</url-pattern>
+            <url-pattern>/WFSTest.html</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+            <include-prelude>/WEB-INF/ocean-config.jspf</include-prelude>
+            <default-content-type>text/html;charset=UTF-8</default-content-type>
+        </jsp-property-group>
+    </jsp-config>
 </web-app>

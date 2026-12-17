@@ -41,7 +41,6 @@ public class BoardServiceImpl implements BoardService{
 
 	@Override
 	public int  insertBoard(BoardVO boardVO) {
-		System.out.println("Service :" + boardVO.getBoardId());
 		return boardDAO.insertBoard(boardVO);
 		
 	}

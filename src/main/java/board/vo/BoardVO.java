@@ -3,7 +3,7 @@ package board.vo;
 import java.sql.Timestamp;
 
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+
 
 
 
@@ -11,7 +11,7 @@ public class BoardVO {
 
 	private int boardId;
 
-	@NotBlank(message = "dasdsa")
+	@NotBlank(message = "제목을 입력해 주세요.")
 	private String title;
 	private int view ;
 	private String content ;

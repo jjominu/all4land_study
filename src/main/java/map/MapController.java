@@ -7,12 +7,11 @@ import org.springframework.web.servlet.ModelAndView;
 
 @Controller
 public class MapController {
-	@RequestMapping(value="/oceanmap.do", method=RequestMethod.GET)
-	public ModelAndView oceanmap() {
-	    ModelAndView mav = new ModelAndView("map/map");
-	    mav.addObject("vworldKey", System.getenv("VWORLD_KEY"));     // 또는 설정값
-	    mav.addObject("safeMapKey", System.getenv("SAFEMAP_KEY"));   // 선택
-	    return mav;
-
+    @RequestMapping(value = "/oceanmap.do", method = RequestMethod.GET)
+    public ModelAndView oceanmap() {
+        ModelAndView map = new ModelAndView("map/map");
+        map.addObject("vworldKey", System.getenv("VWORLD_KEY"));
+        map.addObject("safeMapKey", System.getenv("SAFEMAP_KEY"));
+        return map;
+    }
 }
-	}
